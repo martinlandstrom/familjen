@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Familjen</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Familjen">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1c1f" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+/* VOICE everyday, calm and clean like a well-made iOS to-do app
+   IDEA a list of places you step into: start list, tap a person or a list, you are one level in
+   PICTURE the start list itself with coloured icons and progress pies per person
+   COLOUR white ground, near-black ink, blue action, yellow/red/green list icons, four person colours
+   TYPE system sans (SF on iPhone/iPad)
+   LAYOUT phone: one level at a time with round back button; iPad: start list as sidebar, level on the right */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1b1c1f);--ink:light-dark(#1d1d1f,#ececf0);--mut:light-dark(#8a8f98,#8f94a0);--line:light-dark(#e8e9ec,#2c2d31);--fill:light-dark(#ececef,#2a2b2f);--act:light-dark(#2f7cf6,#5b9bff);--side:light-dark(#f6f6f8,#161719);
+--nemi:#ef8a17;--benjamin:#28a464;--malin:#d9467f;--martin:#3a6fe0;--alla:#8a8f98;--red:#e5484d;--yel:#f4c430;--grn:#43b35a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:left}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+.app{height:100%;display:grid}
+#side{display:none}
+.pane{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 14px) max(22px,env(safe-area-inset-right,0px)) 130px max(22px,env(safe-area-inset-left,0px))}
+.search{display:flex;align-items:center;gap:8px;background:var(--fill);border-radius:14px;padding:0 14px;height:46px;margin:6px 0 22px}
+.search svg{width:20px;height:20px;color:var(--mut);flex:none}
+.search input{border:0;background:none;font-size:17px;color:var(--ink);width:100%;height:100%;outline:0}
+.nav{display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding:6px 0;font-size:19px;font-weight:600}
+.nav .ic{width:30px;height:30px;flex:none;display:grid;place-items:center}
+.nav .ic svg{width:28px;height:28px}
+.nav .lb{flex:1}
+.nav .n{color:var(--mut);font-weight:500;font-size:17px;font-variant-numeric:tabular-nums}
+.nav.sm{font-weight:500;font-size:18px}
+.nav[aria-current=true]{background:var(--fill);border-radius:10px;margin-inline:-10px;padding-inline:10px;width:calc(100% + 20px)}
+.sep{height:1px;background:var(--line);margin:14px 0 14px 44px}
+.whoami{color:var(--mut);font-size:15px;margin-top:22px;padding:10px 0}
+.synst{color:var(--mut);font-size:14px;margin:2px 0 0 44px}
+#sync[aria-busy=true] .ic svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.bar{display:flex;justify-content:space-between;margin-bottom:26px}
+.rb{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:var(--bg);box-shadow:0 2px 8px #0000000d}
+.rb svg{width:22px;height:22px}
+.h{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+.h .ic{width:34px;height:34px;flex:none}
+.h h1{font-size:32px;line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:700}
+.notes{color:var(--mut);margin:4px 0 22px;font-size:16px}
+.dh{display:flex;align-items:baseline;gap:8px;margin:26px 0 6px;padding-bottom:6px;border-bottom:1px solid var(--line);font-weight:700}
+.dh b{font-size:26px;line-height:1}
+.dh span{font-size:17px}
+.dh small{color:var(--mut);font-weight:500;font-size:15px;margin-left:auto}
+.row{display:flex;align-items:flex-start;gap:12px;padding:9px 0}
+.cb{width:26px;height:26px;flex:none;display:grid;place-items:center;margin-top:-1px}
+.cb i{width:20px;height:20px;border:1.6px solid light-dark(#c3c6cc,#5a5d64);border-radius:5px;display:block}
+.cb.no i{border-style:dashed;opacity:.6}
+.ev{width:26px;flex:none;display:flex;justify-content:center;padding-top:2px}
+.ev i{width:4px;height:20px;border-radius:2px;display:block}
+.bd{flex:1;cursor:pointer}
+.tt{font-size:17px}
+.tm{color:var(--mut);font-variant-numeric:tabular-nums;margin-right:6px;white-space:nowrap}
+.mt{display:flex;flex-wrap:wrap;gap:2px 10px;color:var(--mut);font-size:14px;margin-top:2px;align-items:center}
+.pd{display:inline-flex;align-items:center;gap:5px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
+.fl{color:var(--red);display:inline-flex;align-items:center;gap:3px}
+.fl svg{width:13px;height:13px}
+.prel{opacity:.5}
+.pt{border:1px dashed var(--mut);border-radius:5px;padding:0 5px;font-size:12px}
+.evbox{background:var(--side);border-radius:12px;padding:4px 12px;margin:10px 0 18px}
+.more{color:var(--mut);font-size:16px;margin-top:26px;display:block}
+.empty{color:var(--mut);padding:40px 0;text-align:center}
+.ex{color:var(--mut);font-size:13px;margin-top:30px}
+.props{margin:18px 0 26px;border-top:1px solid var(--line)}
+.pr{display:flex;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);font-size:16px}
+.pr svg{width:20px;height:20px;color:var(--mut);flex:none}
+.acts{display:flex;gap:22px;flex-wrap:wrap}
+.lnk{color:var(--act);font-weight:600;min-height:44px}
+.lnk.d{color:var(--red)}
+.lock{color:var(--mut);font-size:15px;margin:0 0 16px}
+.why{background:var(--side);border-radius:12px;padding:12px 14px;color:var(--mut);font-size:15px;margin-bottom:22px}
+.fab{position:fixed;right:max(22px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 26px);width:62px;height:62px;border-radius:50%;background:var(--act);color:#fff;display:grid;place-items:center;box-shadow:0 8px 22px #2f7cf655;z-index:5}
+.fab svg{width:28px;height:28px}
+.scrim{position:fixed;inset:0;background:#0006;z-index:10;display:none;align-items:flex-end;justify-content:center}
+.scrim.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:90%;overflow-y:auto;border-radius:20px 20px 0 0;padding:22px 22px calc(env(safe-area-inset-bottom,0px) + 22px)}
+.sheet h2{font-size:22px;margin:0 0 14px}
+.f{display:grid;gap:5px;margin-bottom:14px;font-size:14px;color:var(--mut)}
+.f input,.f select{font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:flex;background:var(--fill);border-radius:10px;padding:3px;margin-bottom:14px}
+.seg button{flex:1;text-align:center;padding:8px 4px;border-radius:8px;font-size:14px;color:var(--mut);min-height:38px}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:600;box-shadow:0 1px 3px #0002}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:15px;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chk{display:flex;align-items:center;gap:10px;margin-bottom:18px;font-size:16px}
+.chk input{width:22px;height:22px}
+.btn{padding:11px 18px;border-radius:12px;font-weight:600;min-height:46px;background:var(--fill);text-align:center}
+.btn.pri{background:var(--act);color:#fff}
+.brow{display:flex;gap:10px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 102px);background:light-dark(#1d1d1f,#ececf0);color:var(--bg);padding:12px 16px;border-radius:14px;font-size:15px;display:none;gap:14px;align-items:center;justify-content:space-between;z-index:20;width:min(440px,calc(100% - 32px))}
+.toast.on{display:flex}
+.toast button{color:light-dark(#7fb0ff,#2f7cf6);font-weight:700}
+.rule{padding:12px 0;border-bottom:1px solid var(--line);font-size:16px}
+.rule b{display:block}
+@media(prefers-reduced-motion:no-preference){.in{animation:in .22s ease-out}.back{animation:bk .22s ease-out}@keyframes in{from{transform:translateX(40px);opacity:0}}@keyframes bk{from{transform:translateX(-40px);opacity:0}}}
+@media(min-width:820px){
+.app{grid-template-columns:300px minmax(0,1fr)}
+#side{display:block;background:var(--side);border-right:1px solid var(--line)}
+#main .bar .back-b{visibility:hidden}
+#main.deep .bar .back-b{visibility:visible}
+.pane{padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:28px}
+#main{padding-left:48px;padding-right:48px}
+#main>*{max-width:760px}
+.fab{bottom:30px;right:36px}
+.toast{bottom:40px}
+.scrim{align-items:center}.sheet{border-radius:20px}
+}
+
+.del{text-decoration:line-through;opacity:.55}
+.load{color:var(--mut);padding:60px 0;text-align:center}
+.err{background:light-dark(#fde8e8,#3a1f20);color:var(--red);border-radius:12px;padding:12px 14px;margin-bottom:18px;font-size:15px}
+.upd{color:var(--mut);font-size:13px;margin:6px 0 0}
+.meal{width:100%}
+button.row:disabled{cursor:default;color:inherit;opacity:1}
+.tt.none{color:var(--mut)}
+.ev .fk{color:var(--mut);display:grid}.ev .fk svg{width:20px;height:20px}
+.addrow{display:flex;gap:8px;margin:0 0 14px}
+.addrow input{flex:1;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.x{width:36px;height:36px;display:grid;place-items:center;color:var(--mut);flex:none;margin-top:-5px}.x svg{width:18px;height:18px}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<div class="app"><aside class="pane" id="side"></aside><main class="pane" id="main"><p class="load">Hämtar…</p></main></div>
+<button class="fab" id="fab" aria-label="Lägg till" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></button>
+<div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="tund">Ångra</button></div>
+<script>
+{
+const P={nemi:'Nemi',benjamin:'Benjamin',malin:'Malin',martin:'Martin',alla:'Alla'};
+const ADULTS=['malin','martin'],PEOPLE=['nemi','benjamin','malin','martin'];
+const NOTE={nemi:'7G Sannaskolan · Högsbo Basket',benjamin:'4A Sandarnaskolan · fritids Glöden · Sandarna BK',malin:'',martin:''};
+const DOM={laxa:'Läxor & prov',akt:'Aktiviteter',kom:'Kom-ihåg'};
+const WD=['Söndag','Måndag','Tisdag','Onsdag','Torsdag','Fredag','Lördag'];
+const MO=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const sv=(p,o='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${o}>${p}</svg>`;
+const I={
+search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
+back:'<path d="M15 5l-7 7 7 7"/>',more:'<circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/>',
+cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',who:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',
+car:'<path d="M5 16V12l2-5h10l2 5v4z"/><circle cx="8" cy="16" r="1.6"/><circle cx="16" cy="16" r="1.6"/>',pin:'<path d="M12 21s-6-6-6-11a6 6 0 0112 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>',
+flag:'<path d="M6 21V4h11l-2 4 2 4H6"/>',mail:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 8l9 6 9-6"/>',
+book:'<path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h10"/>',ball:'<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/>',bell:'<path d="M6 10a6 6 0 0112 0c0 5 2 6 2 6H4s2-1 2-6zM10 19a2 2 0 004 0"/>',
+warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/>',
+fork:'<path d="M7 3v6a2 2 0 004 0V3M9 3v18M17 21V3c-2.5 0-4 4-4 8h4"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2 2M16.4 16.4l2 2M5.6 18.4l2-2M16.4 7.6l2-2"/>'};
+const BIG={
+today:'<svg viewBox="0 0 28 28"><path d="M14 2l3.6 7.6 8.2 1-6 5.7 1.6 8.2L14 20.4l-7.4 4.1 1.6-8.2-6-5.7 8.2-1z" fill="#f4c430"/></svg>',
+week:'<svg viewBox="0 0 28 28"><rect x="3" y="4" width="22" height="21" rx="4" fill="#e5484d"/><rect x="5.5" y="10" width="17" height="12.5" rx="1.5" fill="#fff"/><g fill="#f3a5a7">'+[0,1,2,3].map(c=>[0,1,2].map(r=>`<rect x="${7+c*4}" y="${11.5+r*3.6}" width="2.4" height="2" rx=".5"/>`).join('')).join('')+'</g></svg>',
+menu:'<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="12.5" fill="#ef8a17"/><path d="M9 7v5a2 2 0 004 0V7M11 7v14M19 21V7c-2.2 0-3.5 3.2-3.5 7H19" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+cart:'<svg viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="6" fill="#2f7cf6"/><path d="M6.5 8h2.2l2 9h8.2l2-6.2H9.8" stroke="#fff" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11.6" cy="20.6" r="1.4" fill="#fff"/><circle cx="18" cy="20.6" r="1.4" fill="#fff"/></svg>',
+log:'<svg viewBox="0 0 28 28"><path d="M6 3h15a2 2 0 012 2v19a2 2 0 01-2 2H6z" fill="#43b35a"/><path d="M6 3h3v23H6z" fill="#2f9447"/><path d="M11 14l3 3 5-6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>'};
+const pie=(f,c)=>{const r=9,a=Math.min(f,.9999)*2*Math.PI,x=14+r*Math.sin(a),y=14-r*Math.cos(a);return `<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="none" stroke="${c}" stroke-width="2.2"/>${f>0?`<path d="M14 14V5A9 9 0 ${a>Math.PI?1:0} 1 ${x.toFixed(2)} ${y.toFixed(2)}z" fill="${c}"/>`:''}</svg>`};
+
+/* ---------- data ---------- */
+let S={items:[],meals:[],dishes:[],shop:[]},ME=null,TODAY=null,RULES=[],LOADED='',ERR='';
+const ymd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?Date.UTC(+m[1],+m[2]-1,+m[3]):NaN};
+const dOf=s=>Math.round((ymd(s)-ymd(TODAY))/864e5);
+const dayDate=o=>new Date(ymd(TODAY)+o*864e5);
+const dStr=o=>dayDate(o).toISOString().slice(0,10);
+const fmt=d=>d.getUTCDate()+' '+MO[d.getUTCMonth()];
+const wd=o=>WD[dayDate(o).getUTCDay()];
+const dayName=o=>o===0?'Idag':o===1?'Imorgon':wd(o);
+const short=o=>wd(o).slice(0,3).toLowerCase()+' '+fmt(dayDate(o));
+function prep(it){it.d=dOf(it.datum);it.done=it.status==='klar'?{by:it.doneBy||''}:null;return it}
+
+let KEY='';
+const getKey=()=>{let k='';try{k=new URLSearchParams(location.search).get('k')||''}catch(e){}
+  try{if(k)localStorage.setItem('fam-key',k);else k=localStorage.getItem('fam-key')||''}catch(e){}return Promise.resolve(k)};
+async function API(fn,...args){
+  const url=window.FAMILJ_API||'';
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(url))throw new Error('API-adressen saknas i config.js.');
+  if(!KEY)throw new Error('Länken saknar personlig nyckel. Be Martin om din länk.');
+  let r;
+  try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:KEY,fn,args}),credentials:'omit',redirect:'follow'})}
+  catch(e){throw new Error('Ingen kontakt med servern. Kontrollera nätet och försök igen.')}
+  let j;try{j=await r.json()}catch(e){throw new Error('Oväntat svar från servern.')}
+  if(j.err)throw new Error(j.err);
+  return j.ok;
+}
+let loading=false;
+async function load(quiet){
+  if(loading)return;loading=true;
+  try{if(!KEY)KEY=await getKey();const r=await API('getData');ME=r.me;TODAY=r.today;RULES=r.rules||[];LOADED=r.loaded;S.items=r.items.map(prep);S.meals=r.meals||[];S.dishes=r.dishes||[];S.shop=r.shop||[];ERR=''}
+  catch(e){ERR=e.message||'Kunde inte hämta data.';if(!quiet&&!ME){loading=false;renderErr();return}}
+  loading=false;render();
+}
+function renderErr(){$('main').innerHTML=`<div class="err">${esc(ERR)}</div><button class="btn pri" id="retry">Försök igen</button>`;$('fab').style.display='none'}
+
+const st={stack:[{v:'home'}],prel:true,q:''};
+try{const p=localStorage.getItem('fam-prel');if(p!==null)st.prel=p==='1'}catch(e){}
+const savePrel=()=>{try{localStorage.setItem('fam-prel',st.prel?'1':'0')}catch(e){}};
+
+const adult=()=>ADULTS.includes(ME);
+const mine=i=>i.who.includes(ME)||i.who.includes('alla');
+const canEdit=i=>adult()||i.by===ME;
+const canDone=i=>adult()||mine(i);
+const isEv=i=>i.dom==='akt';
+const gone=i=>i.status==='inställd';
+const listed=i=>(i.status==='aktiv'||i.status==='inställd')&&(st.prel||!i.prel);
+const forP=(i,p)=>i.who.includes(p)||i.who.includes('alla');
+const open_=f=>S.items.filter(i=>listed(i)&&f(i));
+const top=()=>st.stack[st.stack.length-1];
+const wide=()=>matchMedia('(min-width:820px)').matches;
+const SORTS=['Kött','Fisk','Kyckling','Vegetariskt','Annat'];
+const BY=p=>p==='claude'?'Claude':P[p]||'';
+const mealOn=d=>S.meals.find(m=>m.datum===dStr(d));
+const eveOf=d=>open_(i=>i.d===d&&isEv(i)&&!gone(i)&&(i.t||'')>='15:00').sort(sortT);
+const actsTxt=ev=>ev.map(i=>`<span class="pd"><span class="dot" style="background:var(--${i.who[0]||'alla'})"></span>${esc(i.t)} ${esc(i.title)}</span>`).join('');
+function mealRow(d,o={}){
+  const m=mealOn(d),ev=o.noEv?[]:eveOf(d);
+  return `<button class="row meal" ${o.go?'data-go="menu"':`data-meal="${d}"`} ${o.go||adult()?'':'disabled'}><span class="ev"><span class="fk">${sv(I.fork)}</span></span><div class="bd"><div class="tt${m?'':' none'}">${m?esc(m.dish):'Ingen middag vald'}</div><div class="mt">${m&&m.status==='förslag'?'<span class="pt">Förslag</span>':''}${m&&m.note?`<span>${esc(m.note)}</span>`:''}${actsTxt(ev)}</div></div></button>`;
+}
+
+/* ---------- views ---------- */
+function homeHtml(sel){
+  const k=sel?.v,cur=(v,x)=>`aria-current="${k===v&&(x==null||sel.k===x)}"`;
+  const pc=p=>{const a=S.items.filter(i=>forP(i,p)&&i.d>=0&&i.d<=6&&!isEv(i)&&(i.status==='aktiv'||i.status==='klar'));return a.length?a.filter(i=>i.done).length/a.length:0};
+  const cnt=p=>open_(i=>!gone(i)&&forP(i,p)&&i.d>=0&&i.d<=6).length;
+  let h=`<label class="search">${sv(I.search)}<input id="q" type="search" placeholder="Sök" value="${esc(st.q)}" autocomplete="off"></label>`;
+  if(ERR)h+=`<div class="err">${esc(ERR)}</div>`;
+  if(st.q.trim()){const q=st.q.toLowerCase();const r=S.items.filter(i=>i.d>=-7&&(String(i.title).toLowerCase().includes(q)||String(i.place).toLowerCase().includes(q)||i.who.some(p=>P[p].toLowerCase().includes(q))));return h+(r.length?r.sort((a,b)=>a.d-b.d).map(i=>rowHtml(i,{date:1})).join(''):'<p class="empty">Inga träffar.</p>')}
+  h+=`<button class="nav" data-go="today" ${cur('today')}><span class="ic">${BIG.today}</span><span class="lb">Idag</span><span class="n">${open_(i=>!gone(i)&&i.d===0).length||''}</span></button>
+  <button class="nav" data-go="week" ${cur('week')}><span class="ic">${BIG.week}</span><span class="lb">Veckan</span></button>
+  <div style="height:10px"></div>
+  <button class="nav" data-go="log" ${cur('log')}><span class="ic">${BIG.log}</span><span class="lb">Klart</span></button>
+  <div class="sep"></div>
+  ${PEOPLE.map(p=>`<button class="nav sm" data-go="person" data-k="${p}" ${cur('person',p)}><span class="ic">${pie(pc(p),`var(--${p})`)}</span><span class="lb">${P[p]}</span><span class="n">${cnt(p)||''}</span></button>`).join('')}
+  <div class="sep"></div>
+  ${[['laxa','book'],['akt','ball'],['kom','bell']].map(([d,ic])=>`<button class="nav sm" data-go="dom" data-k="${d}" ${cur('dom',d)}><span class="ic" style="color:var(--mut)">${sv(I[ic])}</span><span class="lb">${DOM[d]}</span><span class="n">${open_(i=>!gone(i)&&i.dom===d&&i.d>=0&&i.d<=6).length||''}</span></button>`).join('')}`;
+  h+=`<div class="sep"></div><button class="nav sm" data-go="menu" ${cur('menu')}><span class="ic">${BIG.menu}</span><span class="lb">Veckomeny</span></button>
+  <button class="nav sm" data-go="shop" ${cur('shop')}><span class="ic">${BIG.cart}</span><span class="lb">Inköpslista</span><span class="n">${S.shop.filter(x=>x.status==='aktiv').length||''}</span></button>`;
+  if(ME==='martin')h+=`<div class="sep"></div><button class="nav sm" data-go="rules" ${cur('rules')}><span class="ic" style="color:var(--mut)">${sv(I.gear)}</span><span class="lb">Källor och regler</span></button>`;
+  h+=`<p class="whoami">Inloggad som ${P[ME]||''}</p>${LOADED?`<p class="upd">Uppdaterad ${esc(LOADED.slice(11))} · <button class="lnk" id="reload" style="min-height:0;font-size:13px">Hämta igen</button></p>`:''}`;
+  return h;
+}
+function rowHtml(i,o={}){
+  const meta=[];
+  if(o.date)meta.push(`<span>${i.d===0?'Idag':short(i.d)}</span>`);
+  const wl=i.who.filter(p=>p!==o.hideWho);
+  if(wl.length)meta.push(wl.map(p=>`<span class="pd"><span class="dot" style="background:var(--${p})"></span>${P[p]}</span>`).join(''));
+  if(gone(i))meta.push('<span class="fl">Inställd</span>');
+  if(i.pick&&P[i.pick])meta.push(`<span>Skjutsar: ${P[i.pick]}</span>`);
+  if(i.place)meta.push(`<span>${esc(i.place)}</span>`);
+  if(i.krock&&!gone(i))meta.push(`<span class="fl">${sv(I.warn)}Krock</span>`);
+  if(i.prel)meta.push('<span class="pt">Preliminär</span>');
+  const left=isEv(i)||gone(i)?`<span class="ev"><i style="background:var(--${i.who[0]||'alla'})"></i></span>`:`<button class="cb${canDone(i)?'':' no'}" data-ck="${esc(i.id)}" aria-label="Bocka av ${esc(i.title)}"><i></i></button>`;
+  const tm=i.t?`<span class="tm">${esc(i.t)}</span>`:'';
+  return `<div class="row${i.prel?' prel':''}" data-row="${esc(i.id)}">${left}<div class="bd" data-item="${esc(i.id)}"><div class="tt${gone(i)?' del':''}">${tm}${esc(i.title)}</div>${meta.length?`<div class="mt">${meta.join('')}</div>`:''}</div></div>`;
+}
+const sortT=(a,b)=>(a.t||'99').localeCompare(b.t||'99');
+function daysHtml(f,o){
+  let h='';
+  for(let d=0;d<=13;d++){
+    const its=open_(i=>i.d===d&&f(i)).sort(sortT);if(!its.length)continue;
+    const dt=dayDate(d);
+    h+=`<div class="dh"><b>${dt.getUTCDate()}</b><span>${dayName(d)}</span>${d>1?'':`<small>${wd(d).toLowerCase()}</small>`}</div>`+its.map(i=>rowHtml(i,o)).join('');
+  }
+  const dn=S.items.filter(i=>i.done&&i.d>=-7&&f(i)).length;
+  return (h||'<p class="empty">Inget inplanerat de närmaste två veckorna.</p>')+(dn?`<button class="more" data-go="log">Visa ${dn} avbockade</button>`:'');
+}
+const bar=()=>`<div class="bar"><button class="rb back-b" data-back aria-label="Tillbaka">${sv(I.back)}</button><button class="rb" data-menu aria-label="Fler val">${sv(I.more)}</button></div>`;
+const head=(ic,t,n)=>`<div class="h"><span class="ic">${ic}</span><h1>${esc(t)}</h1></div>${n?`<p class="notes">${esc(n)}</p>`:'<div style="height:14px"></div>'}`;
+function viewHtml(v){
+  switch(v.v){
+  case 'today':{const its=open_(i=>i.d===0);const ev=its.filter(isEv).sort(sortT),td=its.filter(i=>!isEv(i)).sort(sortT);
+    return bar()+head(BIG.today,'Idag',`${wd(0)} ${fmt(dayDate(0))}`)+(mealOn(0)?mealRow(0,{go:1,noEv:1}):'')+(ev.length?`<div class="evbox">${ev.map(i=>rowHtml(i)).join('')}</div>`:'')+(td.map(i=>rowHtml(i)).join('')||(ev.length?'':'<p class="empty">Inget idag.</p>'))}
+  case 'week':return bar()+head(BIG.week,'Veckan','De kommande två veckorna')+daysHtml(()=>true);
+  case 'person':return bar()+head(pie(0,`var(--${v.k})`),P[v.k],NOTE[v.k])+daysHtml(i=>forP(i,v.k),{hideWho:v.k});
+  case 'dom':return bar()+head(`<span style="color:var(--mut)">${sv(I[{laxa:'book',akt:'ball',kom:'bell'}[v.k]])}</span>`,DOM[v.k])+daysHtml(i=>i.dom===v.k);
+  case 'log':{const d=S.items.filter(i=>i.done&&i.d>=-14).sort((a,b)=>b.d-a.d);return bar()+head(BIG.log,'Klart','Tryck på rutan för att ångra')+(d.map(i=>`<div class="row"><button class="cb" data-und="${esc(i.id)}" aria-label="Ångra"><i style="background:var(--act);border-color:var(--act)"></i></button><div class="bd" data-item="${esc(i.id)}"><div class="tt">${esc(i.title)}</div><div class="mt"><span>${short(i.d)}</span>${P[i.done.by]?`<span class="pd"><span class="dot" style="background:var(--${i.done.by})"></span>Avbockad av ${P[i.done.by]}</span>`:''}</div></div></div>`).join('')||'<p class="empty">Inget avbockat än.</p>')}
+  case 'item':{const i=S.items.find(x=>x.id===v.k);if(!i)return bar()+'<p class="empty">Posten finns inte längre.</p>';return bar()+itemBody(i)}
+  case 'menu':{
+    const prop=S.meals.filter(m=>m.status==='förslag'&&dOf(m.datum)>=0).length;
+    let h=bar()+head(BIG.menu,'Veckomeny',adult()?'Tryck på en dag för att välja middag. Under rätten syns kvällens aktiviteter.':'Middagar de kommande två veckorna.');
+    if(prop&&adult())h+=`<div class="why">${prop===1?'1 middag är ett förslag':prop+' middagar är förslag'}. Byt det som inte passar och godkänn sedan.<div class="brow" style="margin-top:10px"><button class="btn pri" data-okall>Godkänn förslagen</button></div></div>`;
+    for(let d=0;d<=13;d++){const dt=dayDate(d);h+=`<div class="dh"><b>${dt.getUTCDate()}</b><span>${dayName(d)}</span>${d>1?'':`<small>${wd(d).toLowerCase()}</small>`}</div>`+mealRow(d)}
+    return h+`<button class="more" data-go="dishes">Våra rätter (${S.dishes.length})</button>`}
+  case 'dishes':{
+    let h=bar()+head(BIG.menu,'Våra rätter',adult()?'Rätter vi gillar att laga. Tryck för att ändra, + för att lägga till. Förslagen till menyn utgår härifrån.':'Rätter vi gillar att laga.');
+    if(!S.dishes.length)return h+'<p class="empty">Inga rätter än.</p>';
+    SORTS.forEach(s=>{const l=S.dishes.filter(x=>(SORTS.includes(x.sort)?x.sort:'Annat')===s).sort((a,b)=>a.name.localeCompare(b.name,'sv'));if(!l.length)return;
+      h+=`<div class="dh"><span>${s}</span><small>${l.length}</small></div>`+l.map(x=>`<button class="row meal" data-dish="${esc(x.id)}" ${adult()?'':'disabled'}><div class="bd"><div class="tt">${esc(x.name)}</div><div class="mt">${x.easy?'<span class="pt">Enkel vardag</span>':''}${x.ing?`<span>${esc(x.ing)}</span>`:''}${x.note?`<span>${esc(x.note)}</span>`:''}</div></div></button>`).join('')});
+    return h}
+  case 'shop':{
+    const a=S.shop.filter(x=>x.status==='aktiv'),k=S.shop.filter(x=>x.status==='köpt').sort((p,q)=>String(q.upd).localeCompare(String(p.upd)));
+    const rm=x=>adult()||x.by===ME;
+    const meta=x=>{const m=[];if(BY(x.by))m.push(`<span class="pd"><span class="dot" style="background:var(--${P[x.by]?x.by:'alla'})"></span>${BY(x.by)}</span>`);if(x.src)m.push(`<span>${esc(x.src)}</span>`);return m.length?`<div class="mt">${m.join('')}</div>`:''};
+    let h=bar()+head(BIG.cart,'Inköpslista',adult()?'Tryck på rutan när varan är köpt.':'Lägg till det du önskar. Tryck på rutan när det är köpt.');
+    h+=`<form id="sfrm" class="addrow"><input id="s-text" maxlength="80" placeholder="Lägg till vara" autocomplete="off" enterkeyhint="done"><button class="btn pri" type="submit">Lägg till</button></form>`;
+    h+=a.map(x=>`<div class="row"><button class="cb" data-sh="${esc(x.id)}" aria-label="Köpt: ${esc(x.text)}"><i></i></button><div class="bd"><div class="tt">${esc(x.text)}</div>${meta(x)}</div>${rm(x)?`<button class="x" data-shrm="${esc(x.id)}" aria-label="Ta bort ${esc(x.text)}">${sv(I.x)}</button>`:''}</div>`).join('')||'<p class="empty">Listan är tom.</p>';
+    if(k.length)h+=`<div class="dh"><span>Köpt senaste veckan</span></div>`+k.map(x=>`<div class="row"><button class="cb" data-shun="${esc(x.id)}" aria-label="Ångra köpt: ${esc(x.text)}"><i style="background:var(--act);border-color:var(--act)"></i></button><div class="bd"><div class="tt del">${esc(x.text)}</div></div></div>`).join('');
+    return h}
+  case 'rules':return bar()+head(`<span style="color:var(--mut)">${sv(I.gear)}</span>`,'Källor och regler','Från fliken Regler i kalkylarket. Ändra där.')+RULES.map(([a,b])=>`<div class="rule"><b>${esc(a)}</b>${esc(b)}</div>`).join('');
+  }
+  return '';
+}
+function props(i){
+  const r=[[I.cal,`${wd(i.d)} ${fmt(dayDate(i.d))}${i.t?', '+esc(i.t):''}${i.end?'–'+esc(i.end):''}`],[I.who,i.who.map(p=>`<span class="pd" style="margin-right:10px"><span class="dot" style="background:var(--${p})"></span>${P[p]}</span>`).join('')],[I[{laxa:'book',akt:'ball',kom:'bell'}[i.dom]],DOM[i.dom]]];
+  if(i.pick&&P[i.pick])r.push([I.car,'Skjutsar: '+P[i.pick]]);
+  if(i.place)r.push([I.pin,esc(i.place)]);
+  if(i.krock)r.push([I.warn,'Krockar med '+esc(i.krock.split(/,\s*/).map(k=>{const o=S.items.find(x=>x.id===k);return o?o.title+' ('+(o.t||short(o.d))+')':k}).join(', '))]);
+  if(i.src)r.push([I.mail,esc(i.src==='Appen'&&P[i.by]?'Tillagd av '+P[i.by]:i.src)]);
+  return `<div class="props">${r.map(([ic,t])=>`<div class="pr">${sv(ic)}<span>${t}</span></div>`).join('')}</div>`;
+}
+function itemBody(i){
+  const left=i.done?`<button class="cb" data-und="${esc(i.id)}"><i style="background:var(--act);border-color:var(--act)"></i></button>`:isEv(i)||gone(i)?`<span class="ev"><i style="background:var(--${i.who[0]||'alla'})"></i></span>`:`<button class="cb${canDone(i)?'':' no'}" data-ck="${esc(i.id)}"><i></i></button>`;
+  return `<div class="h${i.prel?' prel':''}">${left}<h1 class="${gone(i)?'del':''}">${esc(i.title)}</h1></div>${i.note?`<p class="notes">${esc(i.note)}</p>`:''}${gone(i)?'<div class="why">Inställd.</div>':''}${i.prel?'<div class="why">Preliminär. Visas nedtonad tills den är bekräftad.</div>':''}${props(i)}${canEdit(i)?'':'<p class="lock">Du kan se och bocka av den här, men inte ändra den.</p>'}<div class="acts">${isEv(i)&&!gone(i)&&canDone(i)&&!i.done?`<button class="lnk" data-mark="${esc(i.id)}">Markera som klar</button>`:''}${canEdit(i)?`<button class="lnk" data-edit="${esc(i.id)}">Ändra</button><button class="lnk d" data-del="${esc(i.id)}">Ta bort</button>`:''}</div>`;
+}
+
+let anim='';
+function render(){
+  if(!ME)return;
+  const v=top(),w=wide();
+  if(w&&v.v==='home'){st.stack=[{v:'home'},{v:'today'}];return render()}
+  const M=$('main'),Sd=$('side');
+  if(w){Sd.innerHTML=homeHtml(v)}
+  M.innerHTML=v.v==='home'?homeHtml():viewHtml(v);
+  M.classList.toggle('deep',st.stack.length>2);
+  M.classList.remove('in','back');if(anim){void M.offsetWidth;M.classList.add(anim);anim=''}
+  $('fab').style.display=['rules','item','log'].includes(v.v)||(['menu','dishes'].includes(v.v)&&!adult())?'none':'';
+  const sf=$('sfrm');if(sf)sf.onsubmit=async e=>{e.preventDefault();const inp=$('s-text'),t=inp.value.trim();if(!t){inp.focus();return}
+    inp.disabled=true;try{await shopAdd([t]);toast('Tillagd: '+t)}catch(e){}const n=$('s-text');if(n){n.value=n===inp?'':n.value;n.disabled=false;n.focus()}};
+  const q=$('q');if(q)q.oninput=e=>{st.q=e.target.value;const pos=e.target.selectionStart;render();const n=$('q');if(n){n.focus();n.setSelectionRange(pos,pos)}};
+}
+const go=v=>{if(wide()&&['today','week','person','dom','log','rules','menu','shop','dishes'].includes(v.v))st.stack=[{v:'home'},v];else st.stack.push(v);anim='in';$('main').scrollTop=0;render()};
+const back=()=>{if(st.stack.length>1){st.stack.pop();anim='back';render()}};
+addEventListener('resize',()=>render());
+
+const sc=$('scrim'),sh=$('sheet');
+const open=h=>{sh.innerHTML=h;sc.classList.add('on')};
+const close=()=>sc.classList.remove('on');
+sc.addEventListener('click',e=>{if(e.target===sc)close()});
+
+/* ---------- writes ---------- */
+function apply(it){it=prep(it);const k=S.items.findIndex(x=>x.id===it.id);if(k>=0)S.items[k]=it;else S.items.push(it)}
+async function write(fn,args,optimistic,undoMsg){
+  const snap=JSON.stringify(S.items);
+  if(optimistic)optimistic();render();
+  try{const it=await API(fn,...args);if(it)apply(it);render();return it}
+  catch(e){S.items=JSON.parse(snap);render();toast(e.message||'Kunde inte spara.');throw e}
+}
+
+function form(i){
+  const kid=!adult(),isNew=!i,v=top();
+  i=i||{d:0,who:kid?[ME]:v.v==='person'?[v.k]:[],dom:v.v==='dom'?v.k:'kom',title:''};
+  let days='';for(let d=0;d<=27;d++){days+=`<option value="${d}"${d===i.d?' selected':''}>${dayName(d)} ${fmt(dayDate(d))}</option>`}
+  if(i.d<0||i.d>27)days=`<option value="${i.d}" selected>${short(i.d)}</option>`+days;
+  open(`<h2>${isNew?'Ny':'Ändra'}</h2><form id="frm">
+  <div class="seg">${Object.entries(DOM).map(([k,l])=>`<button type="button" data-fd="${k}" aria-pressed="${i.dom===k}">${l}</button>`).join('')}</div>
+  <label class="f">Vad<input id="f-title" maxlength="160" value="${esc(i.title)}" placeholder="T.ex. Glosor kapitel 4"></label>
+  ${kid?`<p class="lock">Gäller ${P[ME]}. Barn lägger bara till för sig själva.</p>`:`<div class="chips">${['alla',...PEOPLE].map(p=>`<button type="button" class="chip" data-fw="${p}" aria-pressed="${i.who.includes(p)}">${p!=='alla'?`<span class="dot" style="background:var(--${p})"></span>`:''}${P[p]}</button>`).join('')}</div>`}
+  <label class="f">Dag<select id="f-d">${days}</select></label>
+  <div class="two"><label class="f">Från (valfri)<input id="f-t" type="time" value="${esc(i.t||'')}"></label><label class="f">Till (valfri)<input id="f-e" type="time" value="${esc(i.end||'')}"></label></div>
+  <label class="f">Plats<input id="f-place" maxlength="120" value="${esc(i.place||'')}"></label>
+  <label class="f">Anteckning<input id="f-note" maxlength="400" value="${esc(i.note||'')}"></label>
+  ${adult()?`<label class="f">Vem skjutsar eller hämtar<select id="f-pick"><option value="">Ingen</option>${ADULTS.map(p=>`<option value="${p}"${i.pick===p?' selected':''}>${P[p]}</option>`).join('')}</select></label>`:''}
+  <label class="chk"><input type="checkbox" id="f-prel"${i.prel?' checked':''}> Preliminär</label>
+  <div class="brow"><button class="btn pri" type="submit" id="f-save">Spara</button><button class="btn" type="button" data-close>Avbryt</button></div></form>`);
+  const tmp={dom:i.dom,who:[...i.who]};
+  sh.querySelectorAll('[data-fd]').forEach(x=>x.onclick=()=>{tmp.dom=x.dataset.fd;sh.querySelectorAll('[data-fd]').forEach(y=>y.setAttribute('aria-pressed',y===x))});
+  sh.querySelectorAll('[data-fw]').forEach(x=>x.onclick=()=>{const p=x.dataset.fw;if(p==='alla')tmp.who=['alla'];else{tmp.who=tmp.who.filter(w=>w!=='alla');tmp.who=tmp.who.includes(p)?tmp.who.filter(w=>w!==p):[...tmp.who,p]}sh.querySelectorAll('[data-fw]').forEach(y=>y.setAttribute('aria-pressed',tmp.who.includes(y.dataset.fw)))});
+  $('frm').onsubmit=async e=>{e.preventDefault();
+    const t=$('f-title').value.trim();if(!t){$('f-title').focus();return}
+    const o={id:i.id||null,dom:tmp.dom,who:tmp.who.length?tmp.who:[ME],title:t,datum:dStr(+$('f-d').value),t:$('f-t').value,end:$('f-e').value,place:$('f-place').value.trim(),note:$('f-note').value.trim(),prel:$('f-prel').checked,pick:$('f-pick')?$('f-pick').value:''};
+    $('f-save').disabled=true;$('f-save').textContent='Sparar…';
+    try{await write('saveItem',[o]);close();toast(isNew?'Tillagd: '+t:'Sparad')}
+    catch(e){$('f-save').disabled=false;$('f-save').textContent='Spara'}
+  };
+}
+/* ---------- mat ---------- */
+async function shopAdd(list,src){try{S.shop=await API('addShop',list,src||'');render()}catch(e){toast(e.message||'Kunde inte spara.');throw e}}
+async function shopSet(id,status,msg){
+  const x=S.shop.find(y=>y.id===id);if(!x)return;const snap=JSON.stringify(S.shop),was=x.status;
+  x.status=status;x.upd=new Date().toISOString();render();
+  try{S.shop=await API('setShop',id,status);render();if(msg)toast(msg+': '+x.text,()=>shopSet(id,was))}
+  catch(e){S.shop=JSON.parse(snap);render();toast(e.message||'Kunde inte spara.')}
+}
+function mealForm(d){
+  const m=mealOn(d),ev=eveOf(d),busy=ev.length>0;
+  const ds=[...S.dishes].sort((a,b)=>(busy?b.easy-a.easy:0)||a.name.localeCompare(b.name,'sv'));
+  open(`<h2>Middag ${dayName(d).toLowerCase()} ${fmt(dayDate(d))}</h2>${busy?`<p class="lock">Kvällen: ${ev.map(i=>esc((i.t?i.t+' ':'')+i.title)).join(', ')}</p>`:''}<form id="mfrm">
+  <label class="f">Rätt<input id="m-dish" maxlength="120" value="${esc(m?.dish||'')}" placeholder="Välj nedan eller skriv själv"></label>
+  ${ds.length?`<div class="chips">${ds.map(x=>`<button type="button" class="chip" data-pk="${esc(x.name)}" aria-pressed="${m?.dish===x.name}">${esc(x.name)}${x.easy?' · enkel':''}</button>`).join('')}</div>`:''}
+  <label class="f">Anteckning<input id="m-note" maxlength="300" value="${esc(m?.note||'')}" placeholder="T.ex. dubbel sats, frys hälften"></label>
+  <div class="brow"><button class="btn pri" type="submit" id="m-save">Spara</button>${m?'<button class="btn" type="button" id="m-clr">Ta bort</button>':''}<button class="btn" type="button" data-close>Avbryt</button></div>
+  ${m?'<button type="button" class="lnk" id="m-shop" style="margin-top:14px">Lägg ingredienserna på inköpslistan</button>':''}</form>`);
+  sh.querySelectorAll('[data-pk]').forEach(x=>x.onclick=()=>{$('m-dish').value=x.dataset.pk;sh.querySelectorAll('[data-pk]').forEach(y=>y.setAttribute('aria-pressed',y===x))});
+  const save=async(dish,note,msg)=>{const b=$('m-save');b.disabled=true;b.textContent='Sparar…';
+    try{S.meals=await API('setMeal',dStr(d),dish,note);close();render();toast(msg)}catch(e){b.disabled=false;b.textContent='Spara';toast(e.message||'Kunde inte spara.')}};
+  $('mfrm').onsubmit=e=>{e.preventDefault();const t=$('m-dish').value.trim();if(!t){$('m-dish').focus();return}save(t,$('m-note').value.trim(),'Sparad: '+t)};
+  if($('m-clr'))$('m-clr').onclick=()=>save('','','Middagen borttagen');
+  if($('m-shop'))$('m-shop').onclick=async()=>{const x=S.dishes.find(y=>y.name.toLowerCase()===m.dish.toLowerCase());
+    const l=x&&x.ing?x.ing.split(/[,;\n]/).map(s=>s.trim()).filter(Boolean):[];
+    if(!l.length){toast('Rätten har inga ingredienser i Våra rätter.');return}
+    try{await shopAdd(l,m.dish+' '+short(d));close();toast(l.length+' varor tillagda')}catch(e){}};
+}
+function dishForm(x){
+  const isNew=!x;x=x||{name:'',sort:'Kött',easy:false,ing:'',note:''};
+  open(`<h2>${isNew?'Ny rätt':'Ändra rätt'}</h2><form id="dfrm">
+  <label class="f">Namn<input id="d-name" maxlength="120" value="${esc(x.name)}" placeholder="T.ex. Köttfärssås med pasta"></label>
+  <div class="chips">${SORTS.map(s=>`<button type="button" class="chip" data-ds="${s}" aria-pressed="${x.sort===s}">${s}</button>`).join('')}</div>
+  <label class="chk"><input type="checkbox" id="d-easy"${x.easy?' checked':''}> Enkel vardag (snabb eller går att värma)</label>
+  <label class="f">Att handla, med komma emellan<input id="d-ing" maxlength="400" value="${esc(x.ing)}" placeholder="T.ex. köttfärs, krossade tomater, pasta"></label>
+  <label class="f">Anteckning<input id="d-note" maxlength="300" value="${esc(x.note)}" placeholder="T.ex. Malin: halloumi i stället för kött"></label>
+  <div class="brow"><button class="btn pri" type="submit" id="d-save">Spara</button>${isNew?'':'<button class="btn" type="button" id="d-del">Ta bort</button>'}<button class="btn" type="button" data-close>Avbryt</button></div></form>`);
+  let sort=SORTS.includes(x.sort)?x.sort:'Annat';
+  sh.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{sort=b.dataset.ds;sh.querySelectorAll('[data-ds]').forEach(y=>y.setAttribute('aria-pressed',y===b))});
+  $('dfrm').onsubmit=async e=>{e.preventDefault();const n=$('d-name').value.trim();if(!n){$('d-name').focus();return}
+    const b=$('d-save');b.disabled=true;b.textContent='Sparar…';
+    try{S.dishes=await API('saveDish',{id:x.id||null,name:n,sort,easy:$('d-easy').checked,ing:$('d-ing').value.trim(),note:$('d-note').value.trim()});close();render();toast((isNew?'Tillagd: ':'Sparad: ')+n)}
+    catch(e){b.disabled=false;b.textContent='Spara';toast(e.message||'Kunde inte spara.')}};
+  if($('d-del'))$('d-del').onclick=async()=>{try{S.dishes=await API('removeDish',x.id);close();render();toast('Borttagen: '+x.name)}catch(e){toast(e.message||'Kunde inte ta bort.')}};
+}
+
+let undo=null,tt;
+function toast(msg,fn){$('tmsg').textContent=msg;undo=fn;$('tund').style.display=fn?'':'none';$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),4500)}
+$('tund').onclick=()=>{const f=undo;undo=null;$('toast').classList.remove('on');if(f)f()};
+function markDone(i,by){
+  write('setDone',[i.id,by],()=>{i.status='klar';i.doneBy=by;i.done={by}}).then(()=>toast(`Klart: ${i.title} · ${P[by]}`,()=>write('undoDone',[i.id],()=>{i.status='aktiv';i.done=null}).catch(()=>{}))).catch(()=>{});
+}
+function askWho(i){
+  const opts=[...new Set([...(i.who.includes('alla')?PEOPLE:i.who),ME])];
+  open(`<h2>Vem gjorde det?</h2><p class="lock">${esc(i.title)}</p><div class="brow">${opts.map(p=>`<button class="btn" data-by="${p}"><span class="dot" style="background:var(--${p});margin-right:6px"></span>${P[p]}</button>`).join('')}</div>`);
+  sh.querySelectorAll('[data-by]').forEach(x=>x.onclick=()=>{close();markDone(i,x.dataset.by)});
+}
+const done=i=>{if(!canDone(i)){toast('Den här gäller någon annan.');return}if(adult()&&!i.who.includes(ME))askWho(i);else markDone(i,ME)};
+
+let last={id:null,t:0},hint;
+document.addEventListener('click',e=>{
+  const g=s=>e.target.closest(s);let x;
+  if(g('#retry')){$('main').innerHTML='<p class="load">Hämtar…</p>';load();return}
+  if(g('#reload')){load();return}
+  if(x=g('[data-go]')){st.q='';go({v:x.dataset.go,k:x.dataset.k});return}
+  if(g('[data-back]')){back();return}
+  if(g('[data-menu]')){open(`<h2>Visa</h2><label class="chk"><input type="checkbox" id="m-prel"${st.prel?' checked':''}> Visa preliminära poster</label><div class="brow"><button class="btn" data-close>Klar</button></div>`);$('m-prel').onchange=e=>{st.prel=e.target.checked;savePrel();render()};return}
+  if(x=g('[data-ck]')){const id=x.dataset.ck,n=Date.now();
+    if(last.id===id&&n-last.t<400){clearTimeout(hint);last={id:null,t:0};const i=S.items.find(y=>y.id===id);if(i)done(i)}
+    else{last={id,t:n};clearTimeout(hint);hint=setTimeout(()=>toast('Tryck två gånger för att bocka av.'),420)}return}
+  if(x=g('[data-item]')){go({v:'item',k:x.dataset.item});return}
+  if(x=g('[data-mark]')){done(S.items.find(y=>y.id===x.dataset.mark));return}
+  if(x=g('[data-und]')){const i=S.items.find(y=>y.id===x.dataset.und);if(!i)return;write('undoDone',[i.id],()=>{i.status='aktiv';i.done=null}).then(()=>toast('Ångrad: '+i.title)).catch(()=>{});return}
+  if(x=g('[data-edit]')){form(S.items.find(y=>y.id===x.dataset.edit));return}
+  if(x=g('[data-del]')){const i=S.items.find(y=>y.id===x.dataset.del);if(!i)return;back();write('removeItem',[i.id],()=>{i.status='avfärdad'}).then(()=>toast('Borttagen: '+i.title,()=>write('restoreItem',[i.id],()=>{i.status='aktiv'}).catch(()=>{}))).catch(()=>{});return}
+  if(x=g('[data-meal]')){mealForm(+x.dataset.meal);return}
+  if(x=g('[data-dish]')){dishForm(S.dishes.find(y=>y.id===x.dataset.dish));return}
+  if(g('[data-okall]')){API('confirmMeals').then(r=>{S.meals=r;render();toast('Menyn är godkänd')}).catch(e=>toast(e.message||'Kunde inte spara.'));return}
+  if(x=g('[data-sh]')){shopSet(x.dataset.sh,'köpt','Köpt');return}
+  if(x=g('[data-shun]')){shopSet(x.dataset.shun,'aktiv');return}
+  if(x=g('[data-shrm]')){shopSet(x.dataset.shrm,'avfärdad','Borttagen');return}
+  if(g('[data-close]')){close();return}
+});
+$('fab').onclick=()=>{const v=top().v;
+  if(v==='shop'){const n=$('s-text');if(n)n.focus();return}
+  if(v==='menu'){let d=0;while(d<13&&mealOn(d))d++;mealForm(d);return}
+  if(v==='dishes'){dishForm(null);return}
+  form(null)};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load(true)});
+setInterval(()=>{if(document.visibilityState==='visible')load(true)},5*60*1000);
+load();
+}
+
+</script>
+</body>
+</html>
