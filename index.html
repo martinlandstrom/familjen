@@ -169,11 +169,12 @@ today:'<svg viewBox="0 0 28 28"><path d="M14 2l3.6 7.6 8.2 1-6 5.7 1.6 8.2L14 20
 week:'<svg viewBox="0 0 28 28"><rect x="3" y="4" width="22" height="21" rx="4" fill="#e5484d"/><rect x="5.5" y="10" width="17" height="12.5" rx="1.5" fill="#fff"/><g fill="#f3a5a7">'+[0,1,2,3].map(c=>[0,1,2].map(r=>`<rect x="${7+c*4}" y="${11.5+r*3.6}" width="2.4" height="2" rx=".5"/>`).join('')).join('')+'</g></svg>',
 menu:'<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="12.5" fill="#ef8a17"/><path d="M9 7v5a2 2 0 004 0V7M11 7v14M19 21V7c-2.2 0-3.5 3.2-3.5 7H19" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 cart:'<svg viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="6" fill="#2f7cf6"/><path d="M6.5 8h2.2l2 9h8.2l2-6.2H9.8" stroke="#fff" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11.6" cy="20.6" r="1.4" fill="#fff"/><circle cx="18" cy="20.6" r="1.4" fill="#fff"/></svg>',
+school:'<svg viewBox="0 0 28 28"><rect x="2" y="2" width="24" height="24" rx="6" fill="#8e5bd8"/><rect x="7" y="8" width="14" height="13" rx="1.6" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M7 12h14M11 8V6M17 8V6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M10.5 15.5h2M15.5 15.5h2M10.5 18h2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>',
 log:'<svg viewBox="0 0 28 28"><path d="M6 3h15a2 2 0 012 2v19a2 2 0 01-2 2H6z" fill="#43b35a"/><path d="M6 3h3v23H6z" fill="#2f9447"/><path d="M11 14l3 3 5-6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>'};
 const pie=(f,c)=>{const r=9,a=Math.min(f,.9999)*2*Math.PI,x=14+r*Math.sin(a),y=14-r*Math.cos(a);return `<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="none" stroke="${c}" stroke-width="2.2"/>${f>0?`<path d="M14 14V5A9 9 0 ${a>Math.PI?1:0} 1 ${x.toFixed(2)} ${y.toFixed(2)}z" fill="${c}"/>`:''}</svg>`};
 
 /* ---------- data ---------- */
-let S={items:[],meals:[],dishes:[],shop:[]},ME=null,TODAY=null,RULES=[],LOADED='',ERR='';
+let S={items:[],meals:[],dishes:[],shop:[],sched:[],off:[]},ME=null,TODAY=null,RULES=[],LOADED='',ERR='';
 const ymd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?Date.UTC(+m[1],+m[2]-1,+m[3]):NaN};
 const dOf=s=>Math.round((ymd(s)-ymd(TODAY))/864e5);
 const dayDate=o=>new Date(ymd(TODAY)+o*864e5);
@@ -201,7 +202,7 @@ async function API(fn,...args){
 let loading=false;
 async function load(quiet){
   if(loading)return;loading=true;
-  try{if(!KEY)KEY=await getKey();const r=await API('getData');ME=r.me;TODAY=r.today;RULES=r.rules||[];LOADED=r.loaded;S.items=r.items.map(prep);S.meals=r.meals||[];S.dishes=r.dishes||[];S.shop=r.shop||[];ERR=''}
+  try{if(!KEY)KEY=await getKey();const r=await API('getData');ME=r.me;TODAY=r.today;RULES=r.rules||[];LOADED=r.loaded;S.items=r.items.map(prep);S.meals=r.meals||[];S.dishes=r.dishes||[];S.shop=r.shop||[];S.sched=r.schedule||[];S.off=r.schoolOff||[];ERR=''}
   catch(e){ERR=e.message||'Kunde inte hämta data.';if(!quiet&&!ME){loading=false;renderErr();return}}
   loading=false;render();
 }
@@ -209,6 +210,8 @@ function renderErr(){$('main').innerHTML=`<div class="err">${esc(ERR)}</div><but
 
 const st={stack:[{v:'home'}],prel:true,q:''};
 try{const p=localStorage.getItem('fam-prel');if(p!==null)st.prel=p==='1'}catch(e){}
+const KIDS=['nemi','benjamin'];try{st.kid=localStorage.getItem('fam-kid')}catch(e){}
+const saveKid=()=>{try{localStorage.setItem('fam-kid',st.kid)}catch(e){}};
 const savePrel=()=>{try{localStorage.setItem('fam-prel',st.prel?'1':'0')}catch(e){}};
 
 const adult=()=>ADULTS.includes(ME);
@@ -232,6 +235,28 @@ function mealRow(d,o={}){
   return `<button class="row meal" ${o.go?'data-go="menu"':`data-meal="${d}"`} ${o.go||adult()?'':'disabled'}><span class="ev"><span class="fk">${sv(I.fork)}</span></span><div class="bd"><div class="tt${m?'':' none'}">${m?esc(m.dish):'Ingen middag vald'}</div><div class="mt">${m&&m.status==='förslag'?'<span class="pt">Förslag</span>':''}${m&&m.note?`<span>${esc(m.note)}</span>`:''}${actsTxt(ev)}</div></div></button>`;
 }
 
+/* ---------- skolschema ---------- */
+const SCHOOL={nemi:'7G · Sannaskolan',benjamin:'4A · Sandarnaskolan'};
+const offOn=d=>{const s=dStr(d);return S.off.find(o=>s>=o.from&&s<=o.to)};
+const lessons=(k,d)=>S.sched.filter(x=>x.who===k&&x.wd===dayDate(d).getUTCDay()).sort((a,b)=>a.start.localeCompare(b.start));
+const gym=x=>/idrott/i.test(x.subj);
+function schoolHtml(){
+  if(!KIDS.includes(st.kid))st.kid=KIDS.includes(ME)?ME:'nemi';
+  const k=st.kid,dw=dayDate(0).getUTCDay(),s0=dw===0?1:dw===6?2:1-dw;
+  let h=head(BIG.school,'Barnens schema',SCHOOL[k]+(dw===0||dw===6?' · Nästa vecka':' · Denna vecka'));
+  h+=`<div class="seg">${KIDS.map(p=>`<button type="button" data-kid="${p}" aria-pressed="${p===k}"><span class="dot" style="background:var(--${p});margin-right:6px"></span>${P[p]}</button>`).join('')}</div>`;
+  if(!S.sched.length)return h+'<p class="empty">Schemat är inte inlagt än.</p>';
+  for(let d=s0;d<s0+5;d++){
+    const dt=dayDate(d),off=offOn(d),ls=off?[]:lessons(k,d);
+    const span=ls.length?`${ls[0].start}–${ls[ls.length-1].end}`:'';
+    h+=`<div class="dh"><b>${dt.getUTCDate()}</b><span>${d<=1&&d>=0?dayName(d):wd(d)}</span><small>${off?esc(off.what):span}</small></div>`;
+    if(off){h+='<p class="tt none" style="padding:9px 0 0 38px;margin:0">Skolfritt</p>';continue}
+    if(!ls.length){h+='<p class="tt none" style="padding:9px 0 0 38px;margin:0">Inga lektioner</p>';continue}
+    h+=ls.map(x=>`<div class="row${d<0?' prel':''}"><span class="ev"><i style="background:var(--${k})"></i></span><div class="bd" style="cursor:default"><div class="tt"><span class="tm">${esc(x.start)}</span>${esc(x.subj)}</div><div class="mt"><span>till ${esc(x.end)}</span>${x.room?`<span>${esc(x.room)}</span>`:''}${gym(x)?'<span class="pt">Gympakläder</span>':''}</div></div></div>`).join('');
+  }
+  return h+'<p class="ex">Ordinarie veckoschema från Vklass. Ändras i arket, fliken Schema. Lov och studiedagar läggs i fliken Skolfritt.</p>';
+}
+
 /* ---------- views ---------- */
 function homeHtml(sel){
   const k=sel?.v,cur=(v,x)=>`aria-current="${k===v&&(x==null||sel.k===x)}"`;
@@ -249,7 +274,8 @@ function homeHtml(sel){
   <div class="sep"></div>
   ${[['laxa','book'],['akt','ball'],['kom','bell']].map(([d,ic])=>`<button class="nav sm" data-go="dom" data-k="${d}" ${cur('dom',d)}><span class="ic" style="color:var(--mut)">${sv(I[ic])}</span><span class="lb">${DOM[d]}</span><span class="n">${open_(i=>!gone(i)&&i.dom===d&&i.d>=0&&i.d<=6).length||''}</span></button>`).join('')}`;
   h+=`<div class="sep"></div><button class="nav sm" data-go="menu" ${cur('menu')}><span class="ic">${BIG.menu}</span><span class="lb">Veckomeny</span></button>
-  <button class="nav sm" data-go="shop" ${cur('shop')}><span class="ic">${BIG.cart}</span><span class="lb">Inköpslista</span><span class="n">${S.shop.filter(x=>x.status==='aktiv').length||''}</span></button>`;
+  <button class="nav sm" data-go="shop" ${cur('shop')}><span class="ic">${BIG.cart}</span><span class="lb">Inköpslista</span><span class="n">${S.shop.filter(x=>x.status==='aktiv').length||''}</span></button>
+  <div class="sep"></div><button class="nav sm" data-go="school" ${cur('school')}><span class="ic">${BIG.school}</span><span class="lb">Barnens schema</span></button>`;
   if(ME==='martin')h+=`<div class="sep"></div><button class="nav sm" data-go="rules" ${cur('rules')}><span class="ic" style="color:var(--mut)">${sv(I.gear)}</span><span class="lb">Källor och regler</span></button>`;
   h+=`<p class="whoami">Inloggad som ${P[ME]||''}</p>${LOADED?`<p class="upd">Uppdaterad ${esc(LOADED.slice(11))} · <button class="lnk" id="reload" style="min-height:0;font-size:13px">Hämta igen</button></p>`:''}`;
   return h;
@@ -311,6 +337,7 @@ function viewHtml(v){
     h+=a.map(x=>`<div class="row"><button class="cb" data-sh="${esc(x.id)}" aria-label="Köpt: ${esc(x.text)}"><i></i></button><div class="bd"><div class="tt">${esc(x.text)}</div>${meta(x)}</div>${rm(x)?`<button class="x" data-shrm="${esc(x.id)}" aria-label="Ta bort ${esc(x.text)}">${sv(I.x)}</button>`:''}</div>`).join('')||'<p class="empty">Listan är tom.</p>';
     if(k.length)h+=`<div class="dh"><span>Köpt senaste veckan</span></div>`+k.map(x=>`<div class="row"><button class="cb" data-shun="${esc(x.id)}" aria-label="Ångra köpt: ${esc(x.text)}"><i style="background:var(--act);border-color:var(--act)"></i></button><div class="bd"><div class="tt del">${esc(x.text)}</div></div></div>`).join('');
     return h}
+  case 'school':return bar()+schoolHtml();
   case 'rules':return bar()+head(`<span style="color:var(--mut)">${sv(I.gear)}</span>`,'Källor och regler','Från fliken Regler i kalkylarket. Ändra där.')+RULES.map(([a,b])=>`<div class="rule"><b>${esc(a)}</b>${esc(b)}</div>`).join('');
   }
   return '';
@@ -338,12 +365,12 @@ function render(){
   M.innerHTML=v.v==='home'?homeHtml():viewHtml(v);
   M.classList.toggle('deep',st.stack.length>2);
   M.classList.remove('in','back');if(anim){void M.offsetWidth;M.classList.add(anim);anim=''}
-  $('fab').style.display=['rules','item','log'].includes(v.v)||(['menu','dishes'].includes(v.v)&&!adult())?'none':'';
+  $('fab').style.display=['rules','item','log','school'].includes(v.v)||(['menu','dishes'].includes(v.v)&&!adult())?'none':'';
   const sf=$('sfrm');if(sf)sf.onsubmit=async e=>{e.preventDefault();const inp=$('s-text'),t=inp.value.trim();if(!t){inp.focus();return}
     inp.disabled=true;try{await shopAdd([t]);toast('Tillagd: '+t)}catch(e){}const n=$('s-text');if(n){n.value=n===inp?'':n.value;n.disabled=false;n.focus()}};
   const q=$('q');if(q)q.oninput=e=>{st.q=e.target.value;const pos=e.target.selectionStart;render();const n=$('q');if(n){n.focus();n.setSelectionRange(pos,pos)}};
 }
-const go=v=>{if(wide()&&['today','week','person','dom','log','rules','menu','shop','dishes'].includes(v.v))st.stack=[{v:'home'},v];else st.stack.push(v);anim='in';$('main').scrollTop=0;render()};
+const go=v=>{if(wide()&&['today','week','person','dom','log','rules','menu','shop','dishes','school'].includes(v.v))st.stack=[{v:'home'},v];else st.stack.push(v);anim='in';$('main').scrollTop=0;render()};
 const back=()=>{if(st.stack.length>1){st.stack.pop();anim='back';render()}};
 addEventListener('resize',()=>render());
 
@@ -468,6 +495,7 @@ document.addEventListener('click',e=>{
   if(x=g('[data-sh]')){shopSet(x.dataset.sh,'köpt','Köpt');return}
   if(x=g('[data-shun]')){shopSet(x.dataset.shun,'aktiv');return}
   if(x=g('[data-shrm]')){shopSet(x.dataset.shrm,'avfärdad','Borttagen');return}
+  if(x=g('[data-kid]')){st.kid=x.dataset.kid;saveKid();render();return}
   if(g('[data-close]')){close();return}
 });
 $('fab').onclick=()=>{const v=top().v;
