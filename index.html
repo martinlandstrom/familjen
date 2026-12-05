@@ -273,9 +273,9 @@ function homeHtml(sel){
   ${PEOPLE.map(p=>`<button class="nav sm" data-go="person" data-k="${p}" ${cur('person',p)}><span class="ic">${pie(pc(p),`var(--${p})`)}</span><span class="lb">${P[p]}</span><span class="n">${cnt(p)||''}</span></button>`).join('')}
   <div class="sep"></div>
   ${[['laxa','book'],['akt','ball'],['kom','bell']].map(([d,ic])=>`<button class="nav sm" data-go="dom" data-k="${d}" ${cur('dom',d)}><span class="ic" style="color:var(--mut)">${sv(I[ic])}</span><span class="lb">${DOM[d]}</span><span class="n">${open_(i=>!gone(i)&&i.dom===d&&i.d>=0&&i.d<=6).length||''}</span></button>`).join('')}`;
-  h+=`<div class="sep"></div><button class="nav sm" data-go="menu" ${cur('menu')}><span class="ic">${BIG.menu}</span><span class="lb">Veckomeny</span></button>
-  <button class="nav sm" data-go="shop" ${cur('shop')}><span class="ic">${BIG.cart}</span><span class="lb">Inköpslista</span><span class="n">${S.shop.filter(x=>x.status==='aktiv').length||''}</span></button>
-  <div class="sep"></div><button class="nav sm" data-go="school" ${cur('school')}><span class="ic">${BIG.school}</span><span class="lb">Barnens schema</span></button>`;
+  h+=`<div class="sep"></div><button class="nav sm" data-go="school" ${cur('school')}><span class="ic">${BIG.school}</span><span class="lb">Barnens schema</span></button>
+  <div class="sep"></div><button class="nav sm" data-go="menu" ${cur('menu')}><span class="ic">${BIG.menu}</span><span class="lb">Veckomeny</span></button>
+  <button class="nav sm" data-go="shop" ${cur('shop')}><span class="ic">${BIG.cart}</span><span class="lb">Inköpslista</span><span class="n">${S.shop.filter(x=>x.status==='aktiv').length||''}</span></button>`;
   if(ME==='martin')h+=`<div class="sep"></div><button class="nav sm" data-go="rules" ${cur('rules')}><span class="ic" style="color:var(--mut)">${sv(I.gear)}</span><span class="lb">Källor och regler</span></button>`;
   h+=`<p class="whoami">Inloggad som ${P[ME]||''}</p>${LOADED?`<p class="upd">Uppdaterad ${esc(LOADED.slice(11))} · <button class="lnk" id="reload" style="min-height:0;font-size:13px">Hämta igen</button></p>`:''}`;
   return h;
